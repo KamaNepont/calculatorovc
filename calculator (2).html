@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Калькулятор монтажных работ ОВК 2025</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Golos+Text:wght@400;500;600;700&display=swap');
+
+  :root {
+    --bg: #f2f4f7;
+    --white: #ffffff;
+    --surface2: #f8f9fb;
+    --border: #e3e6ec;
+    --accent: #d42b2b;
+    --accent2: #b82020;
+    --text: #2c2c2c;
+    --text-dim: #9da4b4;
+    --shadow: 0 1px 4px rgba(0,0,0,0.06);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Golos Text', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 28px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow);
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: var(--text);
+  }
+  .logo span { color: var(--accent); }
+
+  .hd { width:1px; height:18px; background:var(--border); }
+  .hs { font-size:12px; color:var(--text-dim); }
+
+  .header-right { margin-left:auto; }
+
+  .total-btn {
+    background: var(--accent);
+    border: none;
+    color: #fff;
+    font-family: 'Golos Text', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 7px 20px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: background .2s, transform .1s;
+  }
+  .total-btn:hover { background: var(--accent2); transform: translateY(-1px); }
+
+  /* ── LAYOUT ── */
+  .layout {
+    display: grid;
+    grid-template-columns: 228px 1fr 288px;
+    min-height: calc(100vh - 53px);
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    background: var(--white);
+    border-right: 1px solid var(--border);
+    padding: 22px 0;
+    position: sticky;
+    top: 53px;
+    height: calc(100vh - 53px);
+    overflow-y: auto;
+  }
+
+  .sidebar-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    padding: 0 18px 12px;
+  }
+
+  .cat-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 9px 18px;
+    background: none;
+    border: none;
+    border-left: 2px solid transparent;
+    color: #777;
+    font-family: 'Golos Text', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all .12s;
+    line-height: 1.3;
+  }
+  .cat-btn:hover { color: var(--text); background: var(--bg); }
+  .cat-btn.active {
+    color: var(--accent);
+    border-left-color: var(--accent);
+    background: #fef5f5;
+    font-weight: 600;
+  }
+  .cat-count {
+    float: right;
+    font-size: 10px;
+    color: var(--text-dim);
+    background: var(--bg);
+    padding: 1px 6px;
+    border-radius: 8px;
+    margin-top: 1px;
+  }
+
+  /* ── MAIN ── */
+  .main { padding: 24px 28px; overflow-y: auto; }
+
+  .search-wrap { margin-bottom: 20px; }
+  .search-wrap input {
+    width: 100%;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 16px;
+    color: var(--text);
+    font-family: 'Golos Text', sans-serif;
+    font-size: 14px;
+    outline: none;
+    box-shadow: var(--shadow);
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .search-wrap input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(212,43,43,.08);
+  }
+  .search-wrap input::placeholder { color: #c0c6d4; }
+
+  .cat-header {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 2px;
+    color: #c0c6d4;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .items-grid { display: flex; flex-direction: column; gap: 5px; }
+
+  .item-row {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 12px;
+    box-shadow: var(--shadow);
+    transition: all .15s;
+  }
+  .item-row:hover {
+    border-color: #c8cdd8;
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+  }
+  .item-row.in-cart { border-color: var(--accent); background: #fffafa; }
+
+  .item-name { font-size: 13px; font-weight: 500; line-height: 1.4; }
+  .item-note { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+
+  .item-meta {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 5px;
+    flex-wrap: wrap;
+  }
+
+  .unit-badge {
+    font-size: 10px;
+    color: var(--text-dim);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 1px 7px;
+    border-radius: 4px;
+  }
+
+  .price-inp {
+    background: transparent;
+    border: none;
+    border-bottom: 1px dashed #ccc;
+    color: var(--accent);
+    font-family: 'Golos Text', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    width: 82px;
+    padding: 1px 3px;
+    border-radius: 3px 3px 0 0;
+    transition: border-color .15s, background .15s;
+    cursor: text;
+  }
+  .price-inp:focus { outline:none; border-bottom-color:var(--accent); background:#fff5f5; }
+  .price-inp::-webkit-inner-spin-button { display:none; }
+
+  .price-hint { font-size: 10px; color: #c0c6d4; }
+
+  .item-ctrl { display:flex; align-items:center; gap:4px; flex-shrink:0; }
+
+  .qc {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: #888;
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 15px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .12s;
+  }
+  .qc:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  .qf {
+    width: 42px; height: 28px;
+    text-align: center;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'Golos Text', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 0 4px;
+  }
+  .qf:focus { outline:none; border-color:var(--accent); }
+
+  .add-btn {
+    background: var(--accent);
+    border: none;
+    color: #fff;
+    font-family: 'Golos Text', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    letter-spacing: .3px;
+    transition: all .12s;
+  }
+  .add-btn:hover { background: var(--accent2); }
+  .add-btn.added { background:#fef0f0; color:var(--accent); border:1px solid rgba(212,43,43,.25); }
+
+  .badge-cat {
+    display: inline-block;
+    font-size: 10px;
+    background: var(--bg);
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    padding: 1px 8px;
+    border-radius: 8px;
+    margin-bottom: 3px;
+  }
+
+  /* ── CART ── */
+  .cart {
+    background: var(--surface2);
+    border-left: 1px solid var(--border);
+    padding: 20px 16px;
+    position: sticky;
+    top: 53px;
+    height: calc(100vh - 53px);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cart-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 2px;
+    color: #aaa;
+    margin-bottom: 14px;
+  }
+
+  .cart-empty { color: var(--text-dim); font-size: 13px; text-align: center; margin-top: 40px; line-height: 2; }
+
+  .cart-items { flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:5px; }
+
+  .cart-item {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 11px;
+    box-shadow: var(--shadow);
+  }
+  .cart-item.custom { border-left: 2px solid var(--accent); }
+
+  .ci-name { font-size: 12px; font-weight: 500; margin-bottom: 6px; line-height: 1.3; }
+
+  .cbadge {
+    display: inline-block;
+    font-size: 9px;
+    background: #fef0f0;
+    color: var(--accent);
+    border: 1px solid rgba(212,43,43,.2);
+    padding: 1px 5px;
+    border-radius: 3px;
+    margin-left: 5px;
+    vertical-align: middle;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+
+  .ci-ctrl { display:flex; align-items:center; gap:4px; flex-wrap:wrap; }
+
+  .qb {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: #888;
+    width: 22px; height: 22px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .12s;
+  }
+  .qb:hover { background:var(--accent); color:#fff; border-color:var(--accent); }
+
+  .qi {
+    text-align: center;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: 'Golos Text', sans-serif;
+    font-size: 12px;
+    padding: 2px 3px;
+    height: 22px;
+  }
+
+  .ci-dim { font-size: 10px; color: var(--text-dim); }
+
+  .ci-price { margin-left:auto; font-weight:700; font-size:12px; color:var(--accent); white-space:nowrap; }
+
+  .del {
+    background: none; border: none; color: #ccc;
+    cursor: pointer; font-size: 13px; padding: 0 2px;
+    transition: color .12s;
+  }
+  .del:hover { color: var(--accent); }
+
+  /* ── CUSTOM POS ── */
+  .custom-block {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 0;
+    margin: 10px 0;
+  }
+
+  .custom-title {
+    font-size: 10px; font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase; letter-spacing: 1.5px;
+    margin-bottom: 9px;
+  }
+
+  .ci-input {
+    width: 100%;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 9px;
+    color: var(--text);
+    font-family: 'Golos Text', sans-serif;
+    font-size: 12px;
+    outline: none;
+    box-shadow: var(--shadow);
+    transition: border-color .15s;
+  }
+  .ci-input:focus { border-color: var(--accent); }
+  .ci-input::placeholder { color: #c0c6d4; }
+
+  .custom-add-btn {
+    width: 100%; margin-top: 7px;
+    background: var(--white);
+    border: 1px dashed rgba(212,43,43,.35);
+    color: var(--accent);
+    font-family: 'Golos Text', sans-serif;
+    font-size: 11px; font-weight: 700;
+    padding: 7px; border-radius: 6px;
+    cursor: pointer; text-transform: uppercase; letter-spacing: .5px;
+    transition: all .15s;
+  }
+  .custom-add-btn:hover { background: var(--accent); color: #fff; border-style: solid; }
+
+  /* ── CART FOOTER ── */
+  .cart-footer { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 14px; }
+
+  .total-line { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .total-label { font-size:10px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-dim); }
+  .total-val { font-family:'Bebas Neue',sans-serif; font-size:24px; letter-spacing:1px; color:var(--accent); }
+
+  .btn-red {
+    width:100%; background:var(--accent); border:none; color:#fff;
+    font-family:'Golos Text',sans-serif; font-weight:700; font-size:13px;
+    padding:10px; border-radius:8px; cursor:pointer; margin-top:6px;
+    transition: background .2s, transform .1s; letter-spacing:.3px;
+  }
+  .btn-red:hover { background:var(--accent2); transform:translateY(-1px); }
+
+  .btn-ghost {
+    width:100%; background:none; border:1px solid var(--border); color:var(--text-dim);
+    font-family:'Golos Text',sans-serif; font-size:12px;
+    padding:7px; border-radius:8px; cursor:pointer; margin-top:5px; transition:all .15s;
+  }
+  .btn-ghost:hover { border-color:#bbb; color:var(--text); }
+
+  .btn-wa {
+    width:100%; background:#25d366; border:none; color:#fff;
+    font-family:'Golos Text',sans-serif; font-weight:700; font-size:13px;
+    padding:10px; border-radius:8px; cursor:pointer; margin-top:6px; transition:background .2s;
+  }
+  .btn-wa:hover { background:#1ebe59; }
+
+  /* ── MODAL ── */
+  .modal-bg {
+    display:none; position:fixed; inset:0;
+    background:rgba(44,44,44,.2);
+    backdrop-filter: blur(8px);
+    z-index:200; align-items:center; justify-content:center;
+  }
+  .modal-bg.open { display:flex; }
+
+  .modal {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 30px;
+    width: 90%; max-width: 500px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.1);
+  }
+
+  .modal h2 {
+    font-family:'Bebas Neue',sans-serif; font-size:20px; letter-spacing:2px;
+    color:var(--text); margin-bottom:4px;
+  }
+  .modal-sub { font-size:12px; color:var(--text-dim); margin-bottom:20px; }
+
+  .mig { margin-bottom:12px; }
+  .mig label { display:block; font-size:10px; color:var(--text-dim); text-transform:uppercase; letter-spacing:1.5px; font-weight:700; margin-bottom:5px; }
+  .mig input {
+    width:100%; background:var(--bg); border:1px solid var(--border); border-radius:8px;
+    padding:9px 13px; color:var(--text); font-family:'Golos Text',sans-serif; font-size:13px; outline:none;
+    transition: border-color .2s;
+  }
+  .mig input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(212,43,43,.07); }
+
+  .modal-items {
+    max-height:200px; overflow-y:auto; margin:12px 0;
+    border:1px solid var(--border); border-radius:8px;
+  }
+  .mrow {
+    display:flex; justify-content:space-between;
+    padding:7px 12px; font-size:12px; color:#555;
+    border-bottom:1px solid var(--border);
+  }
+  .mrow:last-child { border-bottom:none; }
+
+  .modal-total {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:12px 0 0; font-weight:700; font-size:14px;
+    border-top:2px solid var(--border);
+  }
+  .modal-total .mv { color:var(--accent); font-size:22px; font-family:'Bebas Neue'; letter-spacing:1px; }
+
+  .modal-actions { display:flex; gap:8px; margin-top:16px; flex-wrap:wrap; }
+  .modal-actions .btn-red,
+  .modal-actions .btn-wa { margin:0; flex:1; }
+  .modal-actions .btn-ghost { margin:0; width:auto; padding:10px 14px; }
+
+  /* ── FLOAT CART BTN (mobile) ── */
+  .fab-cart {
+    display: none;
+    position: fixed;
+    bottom: 20px; right: 20px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 28px;
+    padding: 13px 22px;
+    font-family: 'Golos Text', sans-serif;
+    font-weight: 700; font-size: 14px;
+    box-shadow: 0 6px 20px rgba(212,43,43,.4);
+    cursor: pointer; z-index: 90;
+    transition: transform .15s;
+  }
+  .fab-cart:active { transform: scale(.96); }
+
+  .cart-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.35);
+    z-index: 150;
+  }
+  .cart-overlay.open { display: block; }
+
+  @media (max-width: 860px) {
+    header { padding: 10px 16px; gap: 10px; }
+    .hs { display: none; }
+    .hd { display: none; }
+    .total-btn { display: none; }
+
+    .layout { grid-template-columns: 1fr; }
+
+    .sidebar {
+      position: static; height: auto;
+      border-right: none; border-bottom: 1px solid var(--border);
+      padding: 10px 0 0;
+      overflow-x: auto; overflow-y: hidden;
+    }
+    .sidebar-label { display: none; }
+    #catList { display: flex; padding: 0 12px 10px; gap: 4px; overflow-x: auto; }
+    .cat-btn {
+      display: inline-block; width: auto;
+      padding: 6px 14px; border-radius: 20px;
+      border-left: none; white-space: nowrap; font-size: 13px;
+      flex-shrink: 0;
+    }
+    .cat-btn.active { background: var(--accent); color: #fff; border-left: none; }
+    .cat-count { display: none; }
+
+    .main { padding: 14px 12px; }
+    .cat-header { font-size: 15px; }
+    .item-row { padding: 10px 12px; }
+    .item-name { font-size: 13px; }
+
+    .cart {
+      display: none;
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      top: auto;
+      height: 78vh;
+      border-left: none;
+      border-top: 1px solid var(--border);
+      border-radius: 16px 16px 0 0;
+      z-index: 160;
+      box-shadow: 0 -8px 40px rgba(0,0,0,.12);
+    }
+    .cart.open { display: flex; }
+    .fab-cart { display: flex; align-items: center; gap: 8px; }
+  }
+
+  @media (max-width: 480px) {
+    .qc { width: 26px; height: 26px; font-size: 14px; }
+    .qf { width: 36px; font-size: 12px; }
+    .add-btn { font-size: 11px; padding: 0 8px; }
+    .price-inp { width: 66px; }
+  }
+
+  /* Prevent mobile browser zoom on input focus */
+  @media (max-width: 860px) {
+    input, textarea, select { font-size: 16px !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">ОВК <span>Калькулятор</span></div>
+  <div class="hd"></div>
+  <div class="hs">Прайс-лист монтажных работ 2025</div>
+  <div class="header-right">
+    <button id="headerTotal" class="total-btn" onclick="openModal()">Смета: 0 ₽</button>
+  </div>
+</header>
+
+<div class="layout">
+
+  <nav class="sidebar">
+    <div class="sidebar-label">Разделы</div>
+    <div id="catList"></div>
+  </nav>
+
+  <main class="main">
+    <div class="search-wrap">
+      <input type="text" id="searchInput" placeholder="🔍  Поиск по названию работы..." oninput="renderItems()">
+    </div>
+    <div id="catHeader" class="cat-header"></div>
+    <div id="itemsList" class="items-grid"></div>
+  </main>
+
+  <aside class="cart">
+    <div class="cart-title">📋 Смета</div>
+
+    <div class="cart-items" id="cartItems">
+      <div class="cart-empty">Добавьте работы<br>из списка слева</div>
+    </div>
+
+    <div class="custom-block">
+      <div class="custom-title">+ Своя позиция</div>
+      <input type="text" id="customName" class="ci-input" placeholder="Название работы">
+      <div style="display:flex;gap:5px;margin-top:5px">
+        <input type="number" id="customQty" class="ci-input" style="width:58px" value="1" min="0.1" placeholder="Кол">
+        <input type="text" id="customUnit" class="ci-input" style="width:46px" value="шт" placeholder="Ед.">
+        <input type="number" id="customPrice" class="ci-input" style="flex:1" min="0" placeholder="Цена ₽">
+      </div>
+      <button class="custom-add-btn" onclick="addCustom()">+ Добавить в смету</button>
+    </div>
+
+    <div class="cart-footer" id="cartFooter" style="display:none">
+      <div class="total-line">
+        <span class="total-label">Итого</span>
+        <span class="total-val" id="totalDisplay">0 ₽</span>
+      </div>
+      <button class="btn-red" onclick="openModal()">Сформировать смету</button>
+      <button class="btn-ghost" onclick="clearCart()">Очистить смету</button>
+    </div>
+  </aside>
+</div>
+
+<!-- Mobile: overlay + FAB -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCartDrawer()"></div>
+<button class="fab-cart" id="fabCart" onclick="openCartDrawer()">
+  📋 Смета <span id="fabTotal">0 ₽</span>
+</button>
+
+<div class="modal-bg" id="modalBg" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h2>Смета на работы</h2>
+    <p class="modal-sub">Заполните данные объекта</p>
+    <div class="mig">
+      <label>Название объекта</label>
+      <input type="text" id="objName" placeholder="Коттедж Иванова, ул. Садовая 5">
+    </div>
+    <div class="mig">
+      <label>Клиент</label>
+      <input type="text" id="clientName" placeholder="ФИО или название организации">
+    </div>
+    <div class="modal-items" id="modalItems"></div>
+    <div class="modal-total">
+      <span>Итого к оплате</span>
+      <span class="mv" id="modalTotal"></span>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-wa" onclick="sendToClient()">💬 WhatsApp</button>
+      <button class="btn-red" onclick="downloadPDF()">📄 Скачать PDF</button>
+      <button class="btn-ghost" onclick="closeModal()">✕</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CATEGORIES = [
+  {id:'heating',name:'Отопление'},
+  {id:'water',name:'Водоснабжение'},
+  {id:'boiler',name:'Котельное оборудование'},
+  {id:'flue',name:'Дымоход'},
+  {id:'sewage',name:'Канализация'},
+  {id:'pipe',name:'Трубопровод'},
+  {id:'insul',name:'Утепление'},
+  {id:'filter',name:'Фильтрация / Водоподготовка'},
+  {id:'auto',name:'Автоматика'},
+  {id:'service',name:'Сервис / Пусконаладка'},
+  {id:'shtro',name:'Штроба / Отверстия'},
+  {id:'santech',name:'Сантехника / Аксессуары'},
+  {id:'extra',name:'Доп. работы и услуги'},
+];
+
+const ITEMS = [
+  {id:1,cat:'heating',name:'Монтаж радиатора (без подводящих сетей)',note:'Сборка, отсекающие краны, монтаж',unit:'шт',price:4500},
+  {id:2,cat:'heating',name:'Монтаж дизайн-радиатора',note:'Сборка, отсекающие краны, монтаж',unit:'шт',price:10000},
+  {id:3,cat:'heating',name:'Монтаж радиатора обвязка металлом (чугун)',note:'Сборка, отсекающие краны, монтаж',unit:'шт',price:7000},
+  {id:4,cat:'heating',name:'Монтаж тёплого пола — пенофол',note:'Раскладка трубы с фиксацией, теплоизоляция, опрессовка',unit:'кв.м',price:1000},
+  {id:5,cat:'heating',name:'Монтаж тёплого пола — пеноплекс',note:'Раскладка трубы с фиксацией, теплоизоляция, опрессовка',unit:'кв.м',price:1300},
+  {id:6,cat:'heating',name:'Монтаж водяной воздушной завесы',note:'Навес завесы, гидравлические подключения',unit:'шт',price:8000},
+  {id:7,cat:'heating',name:'Монтаж электрической воздушной завесы',note:'Без электроподключения',unit:'шт',price:5000},
+  {id:8,cat:'heating',name:'Монтаж фанкойла кассетного',note:'Без трёхходового, без крышки, без электроподключения',unit:'шт',price:12000},
+  {id:9,cat:'heating',name:'Монтаж фанкойла канального',note:'Отсекающие краны, без трёхходового клапана',unit:'шт',price:8000},
+  {id:10,cat:'heating',name:'Монтаж фанкойла настенного',note:'Отсекающие краны, без трёхходового клапана',unit:'шт',price:8000},
+  {id:11,cat:'heating',name:'Монтаж фанкойла напольного',note:'Отсекающие краны, без трёхходового клапана',unit:'шт',price:10000},
+  {id:12,cat:'heating',name:'Монтаж фанкойла потолочного',note:'Отсекающие краны, без трёхходового клапана',unit:'шт',price:13000},
+  {id:13,cat:'heating',name:'Монтаж конвектора настенного',note:'Отсекающие краны, без термоголовки',unit:'шт',price:7000},
+  {id:14,cat:'heating',name:'Монтаж конвектора напольного',note:'Отсекающие краны, без термоголовки',unit:'шт',price:6000},
+  {id:15,cat:'heating',name:'Монтаж конвектора внутрипольного (1 секция)',note:'Отсекающие краны, без термоголовки',unit:'шт',price:10000},
+  {id:16,cat:'heating',name:'Монтаж водяного тепловентилятора (Volcano)',note:'Отсекающие краны, без регулятора и электроподключения',unit:'шт',price:8000},
+  {id:17,cat:'heating',name:'Обвязка теплообменника вентиляции',note:'Узел смесительный',unit:'шт',price:8000},
+  {id:18,cat:'heating',name:'Установка коллекторного шкафа (без штробления)',unit:'шт',price:2000},
+  {id:19,cat:'heating',name:'Монтаж коллектора тёплого пола с насосом и смесительным узлом',note:'До 4 контуров (более 4 — +500р/контур)',unit:'шт',price:10000},
+  {id:20,cat:'heating',name:'Монтаж коллектора отопления',note:'До 4 контуров (более 4 — +500р/контур)',unit:'комп',price:6000},
+  {id:21,cat:'heating',name:'Монтаж РТЛ клапана / ТСГ / ВПС',unit:'шт',price:1200},
+  {id:22,cat:'heating',name:'Монтаж унибокса',note:'Штробление, сборка, монтаж, подключение',unit:'шт',price:5000},
+  {id:101,cat:'water',name:'Монтаж точки водоснабжения',note:'Вывод точки водорозетки с наружней фиксацией',unit:'шт',price:1500},
+  {id:102,cat:'water',name:'Врезка в трубопровод ХВС ф32-63',note:'Хомут, отсекающий кран',unit:'шт',price:4000},
+  {id:103,cat:'water',name:'Монтаж редуктора давления ХВС',unit:'шт',price:3000},
+  {id:104,cat:'water',name:'Монтаж повышающего насоса бытового с байпасом',note:'Грязевик, отсекающие краны',unit:'шт',price:7500},
+  {id:105,cat:'water',name:'Монтаж повышающего насоса полупромышленного',note:'Грязевик, отсекающие краны',unit:'шт',price:10000},
+  {id:106,cat:'water',name:'Монтаж погружного / скважинного насоса',note:'Установка в скважину, обвязка',unit:'шт',price:7500},
+  {id:107,cat:'water',name:'Установка водяного счётчика 1/2"—1"',note:'Фильтр сетчатый, отсекающий кран',unit:'шт',priceMin:3000,priceMax:4000},
+  {id:108,cat:'water',name:'Установка и обвязка ёмкости до 1000л',note:'Поплавок, отсекающие краны, перелив',unit:'шт',price:10000},
+  {id:109,cat:'water',name:'Установка и обвязка ёмкости до 5000л',unit:'шт',priceMin:11000,priceMax:15000},
+  {id:110,cat:'water',name:'Установка и обвязка ёмкости до 10 000л',unit:'шт',priceMin:16000,priceMax:20000},
+  {id:111,cat:'water',name:'Монтаж коллектора водоснабжения (1 выход)',note:'Каждый выход отдельно, отсекающие краны',unit:'шт',price:1000},
+  {id:112,cat:'water',name:'Монтаж скрытого смесителя (встраиваемая часть)',unit:'шт',priceMin:8000,priceMax:10000},
+  {id:113,cat:'water',name:'Узел ввода',note:'Кран, грязевик, счётчик, обратный клапан',unit:'шт',price:7000},
+  {id:114,cat:'water',name:'Сантехшкаф ХВС',note:'Краны, антипротечка, редуктор, фильтр, коллектор, счётчик',unit:'шт',price:30000},
+  {id:115,cat:'water',name:'Байпас',note:'Кран, тройники',unit:'шт',price:3000},
+  {id:116,cat:'water',name:'КИП и арматура',note:'Компенсатор гидроударов, термометр, манометр',unit:'шт',price:1000},
+  {id:117,cat:'water',name:'Кран / вентиль до 1"',unit:'шт',price:1500},
+  {id:118,cat:'water',name:'Кран / вентиль до 2"',unit:'шт',price:2000},
+  {id:119,cat:'water',name:'Фиксация водорозеток в штробе',unit:'шт',price:500},
+  {id:120,cat:'water',name:'Сантехшкаф ГХВС',unit:'шт',price:60000},
+  {id:201,cat:'boiler',name:'Монтаж настенного газового котла',note:'Навес, отсекающие краны, присоединение к системе',unit:'шт',price:15000},
+  {id:202,cat:'boiler',name:'Монтаж электрического настенного котла',unit:'шт',price:13000},
+  {id:203,cat:'boiler',name:'Монтаж котла напольного до 50 кВт',unit:'шт',price:17000},
+  {id:204,cat:'boiler',name:'Монтаж котла напольного до 50 кВт (чугунный)',unit:'шт',price:20000},
+  {id:205,cat:'boiler',name:'Монтаж котла напольного 50–100 кВт',unit:'шт',price:24000},
+  {id:206,cat:'boiler',name:'Монтаж котла напольного 50–100 кВт (чугунный)',unit:'шт',price:30000},
+  {id:207,cat:'boiler',name:'Монтаж накопительного водонагревателя газового до 200л',unit:'шт',price:10000},
+  {id:208,cat:'boiler',name:'Монтаж накопительного водонагревателя газового до 300л',unit:'шт',price:13000},
+  {id:209,cat:'boiler',name:'Монтаж накопительного водонагревателя газового до 500л',unit:'шт',priceMin:15000,priceMax:20000},
+  {id:210,cat:'boiler',name:'Монтаж водонагревателя косвенного нагрева до 200л',unit:'шт',price:20000},
+  {id:211,cat:'boiler',name:'Монтаж водонагревателя косвенного нагрева до 300л',unit:'шт',price:25000},
+  {id:212,cat:'boiler',name:'Монтаж водонагревателя косвенного нагрева до 500л',unit:'шт',priceMin:25000,priceMax:30000},
+  {id:213,cat:'boiler',name:'Монтаж электрического бойлера',unit:'шт',price:6500},
+  {id:214,cat:'boiler',name:'Монтаж газовой колонки',note:'Дымоход отдельно',unit:'шт',price:5000},
+  {id:215,cat:'boiler',name:'Монтаж контура циркуляции с насосом и смесительным узлом',unit:'шт',price:12000},
+  {id:216,cat:'boiler',name:'Монтаж контура циркуляции с насосом (прямой)',unit:'шт',price:10000},
+  {id:217,cat:'boiler',name:'Монтаж контура узла рециркуляции',unit:'шт',price:10000},
+  {id:218,cat:'boiler',name:'Монтаж гидрострелки до 80 кВт',unit:'шт',price:5000},
+  {id:219,cat:'boiler',name:'Монтаж гидрострелки свыше 80 кВт',unit:'шт',priceMin:6000,priceMax:10000},
+  {id:220,cat:'boiler',name:'Обвязка теплообменника до 100 кВт',unit:'шт',price:12000},
+  {id:221,cat:'boiler',name:'Обвязка теплообменника свыше 100 кВт',unit:'шт',priceMin:13000,priceMax:18000},
+  {id:222,cat:'boiler',name:'Монтаж расширительного бака',unit:'шт',price:5000},
+  {id:223,cat:'boiler',name:'Монтаж распределительного коллектора до 100 кВт',unit:'шт',price:5000},
+  {id:224,cat:'boiler',name:'Монтаж распределительного коллектора свыше 100 кВт',unit:'шт',price:4500},
+  {id:225,cat:'boiler',name:'Монтаж коллектора-разделителя до 90 кВт',unit:'шт',price:7000},
+  {id:226,cat:'boiler',name:'Монтаж турбовытяжки напольного котла',unit:'шт',price:6500},
+  {id:227,cat:'boiler',name:'Монтаж узла подпитки',note:'Краны, обр. клапан / автоподпитка',unit:'комп',price:5000},
+  {id:228,cat:'boiler',name:'Монтаж газового редуктора',unit:'шт',price:3000},
+  {id:229,cat:'boiler',name:'Монтаж группы быстрого монтажа',unit:'шт',priceMin:8000,priceMax:10000},
+  {id:301,cat:'flue',name:'Монтаж дымохода одностенного',note:'До 5 метров',unit:'м',price:2000},
+  {id:302,cat:'flue',name:'Монтаж дымохода двустенного',note:'До 5 метров',unit:'м',price:2500},
+  {id:303,cat:'flue',name:'Монтаж дымохода по наружней стене (двустенный)',note:'До 5 метров',unit:'м',price:3000},
+  {id:304,cat:'flue',name:'Монтаж дефлектора',unit:'шт',price:2000},
+  {id:305,cat:'flue',name:'Монтаж фасонины дымохода (тройники, углы)',unit:'шт',price:800},
+  {id:306,cat:'flue',name:'Герметичный проход дымохода через кровлю',unit:'шт',price:5000},
+  {id:307,cat:'flue',name:'Монтажная площадка',unit:'шт',price:2000},
+  {id:401,cat:'sewage',name:'Монтаж точки канализации',unit:'шт',price:1500},
+  {id:402,cat:'sewage',name:'Монтаж внутр. канализации ф50 (стена)',unit:'м.п',price:500},
+  {id:403,cat:'sewage',name:'Монтаж внутр. канализации ф50 (пол)',unit:'м.п',price:700},
+  {id:404,cat:'sewage',name:'Монтаж внутр. канализации ф50 (потолок)',unit:'м.п',price:800},
+  {id:405,cat:'sewage',name:'Монтаж внутр. канализации ф110 (стена)',unit:'м.п',price:700},
+  {id:406,cat:'sewage',name:'Монтаж внутр. канализации ф110 (пол)',unit:'м.п',price:900},
+  {id:407,cat:'sewage',name:'Монтаж внутр. канализации ф110 (потолок)',unit:'м.п',price:1000},
+  {id:408,cat:'sewage',name:'Монтаж наружного канализационного трубопровода ф110',note:'Без земляных работ',unit:'м.п',price:1200},
+  {id:409,cat:'sewage',name:'Монтаж наружного канализационного трубопровода ф160',unit:'м.п',price:1500},
+  {id:410,cat:'sewage',name:'Монтаж наружного канализационного трубопровода ф200',unit:'м.п',price:2000},
+  {id:411,cat:'sewage',name:'Монтаж наружного канализационного трубопровода ф250',unit:'м.п',price:2500},
+  {id:412,cat:'sewage',name:'Монтаж канализационного стояка ф110',unit:'шт',price:3500},
+  {id:413,cat:'sewage',name:'Врезка в действующую канализацию ф110-ф200',unit:'шт',priceMin:5000,priceMax:7000},
+  {id:414,cat:'sewage',name:'Монтаж фекального насоса',unit:'шт',price:6000},
+  {id:415,cat:'sewage',name:'Монтаж душевого лотка (щелевой трап)',unit:'шт',price:6500},
+  {id:416,cat:'sewage',name:'Монтаж душевого трапа',unit:'шт',price:4500},
+  {id:417,cat:'sewage',name:'Монтаж квадратного трапа',unit:'шт',price:2000},
+  {id:418,cat:'sewage',name:'Замена канализационного стояка чугун→пласт',unit:'шт',priceMin:13000,priceMax:20000},
+  {id:419,cat:'sewage',name:'Монтаж дренажных лотков',unit:'м.п',price:3000},
+  {id:420,cat:'sewage',name:'Шумоизоляция стояка',unit:'м.п',price:2000},
+  {id:421,cat:'sewage',name:'Монтаж измельчителя под мойку',unit:'шт',price:5000},
+  {id:501,cat:'pipe',name:'Монтаж трубопровода ф16-ф20 (м/п, пекс)',note:'По полу, стене, потолку с фиксацией',unit:'м.п',price:150},
+  {id:502,cat:'pipe',name:'Монтаж трубопровода ф25-ф32 (м/п, пекс)',unit:'м.п',price:200},
+  {id:503,cat:'pipe',name:'Монтаж трубопровода ф20-ф25 ППР',unit:'м.п',price:280},
+  {id:504,cat:'pipe',name:'Монтаж трубопровода ф32-ф40 ППР',unit:'м.п',price:400},
+  {id:505,cat:'pipe',name:'Монтаж трубопровода ф50-ф63 ППР',unit:'м.п',price:600},
+  {id:506,cat:'pipe',name:'Монтаж трубопровода ф75-ф90 ППР',unit:'м.п',price:900},
+  {id:507,cat:'pipe',name:'Монтаж трубопровода ф110 ППР',unit:'м.п',price:1200},
+  {id:508,cat:'pipe',name:'Монтаж трубопровода ф125 ППР',unit:'м.п',price:1400},
+  {id:509,cat:'pipe',name:'Монтаж трубопровода по стене ф20-ф25',unit:'м.п',price:300},
+  {id:510,cat:'pipe',name:'Монтаж трубопровода по стене ф32-ф40',unit:'м.п',price:450},
+  {id:511,cat:'pipe',name:'Монтаж трубопровода по стене ф50-ф63',unit:'м.п',price:700},
+  {id:512,cat:'pipe',name:'Монтаж трубопровода по стене ф75',unit:'м.п',price:800},
+  {id:513,cat:'pipe',name:'Монтаж трубопровода по стене ф90',unit:'м.п',price:1000},
+  {id:514,cat:'pipe',name:'Монтаж трубопровода по стене ф110',unit:'м.п',price:1300},
+  {id:515,cat:'pipe',name:'Монтаж трубопровода по потолку ф16-ф25',unit:'м.п',price:400},
+  {id:516,cat:'pipe',name:'Монтаж трубопровода по потолку ф32-ф40',unit:'м.п',price:600},
+  {id:517,cat:'pipe',name:'Монтаж трубопровода по потолку ф50-ф63',unit:'м.п',price:800},
+  {id:518,cat:'pipe',name:'Монтаж трубопровода по потолку ф75',unit:'м.п',price:1000},
+  {id:519,cat:'pipe',name:'Монтаж трубопровода по потолку ф90',unit:'м.п',price:1200},
+  {id:520,cat:'pipe',name:'Монтаж трубопровода по потолку ф110',unit:'м.п',price:1500},
+  {id:601,cat:'insul',name:'Теплоизоляция ф20-ф40 (отопление)',unit:'м.п',price:50},
+  {id:602,cat:'insul',name:'Теплоизоляция ф50 (отопление)',unit:'м.п',price:55},
+  {id:603,cat:'insul',name:'Теплоизоляция ф63 (отопление)',unit:'м.п',price:70},
+  {id:604,cat:'insul',name:'Теплоизоляция ф75 (отопление)',unit:'м.п',price:80},
+  {id:605,cat:'insul',name:'Теплоизоляция ф90 (отопление)',unit:'м.п',price:90},
+  {id:606,cat:'insul',name:'Теплоизоляция ф110 (отопление)',unit:'м.п',price:100},
+  {id:607,cat:'insul',name:'Утепление усиленное ф20-ф40 (холодоснабжение)',unit:'м.п',price:110},
+  {id:608,cat:'insul',name:'Утепление усиленное ф50',unit:'м.п',price:120},
+  {id:609,cat:'insul',name:'Утепление усиленное ф63',unit:'м.п',price:200},
+  {id:610,cat:'insul',name:'Утепление усиленное ф75',unit:'м.п',price:250},
+  {id:611,cat:'insul',name:'Утепление усиленное ф90',unit:'м.п',price:300},
+  {id:612,cat:'insul',name:'Утепление усиленное ф110',unit:'м.п',price:400},
+  {id:701,cat:'filter',name:'Монтаж колонного фильтра (1 колонна)',note:'Обвязка, засыпка, пусконаладка',unit:'шт',price:15000},
+  {id:702,cat:'filter',name:'Монтаж кабинетного фильтра',unit:'шт',price:12000},
+  {id:703,cat:'filter',name:'Монтаж солевого бака',unit:'шт',price:2000},
+  {id:704,cat:'filter',name:'Монтаж ультрафиолетовой лампы',unit:'шт',price:4000},
+  {id:705,cat:'filter',name:'Монтаж магистрального фильтра (большая колба)',unit:'шт',price:4000},
+  {id:706,cat:'filter',name:'Фильтр картриджный (маленькая колба)',unit:'шт',price:3000},
+  {id:707,cat:'filter',name:'Установка фильтра сетчатого косого (грязевик)',unit:'шт',price:2000},
+  {id:708,cat:'filter',name:'Установка фильтра сетчатого самопромывного',unit:'шт',price:3500},
+  {id:709,cat:'filter',name:'Монтаж фильтра кухонного 3-ступенчатого',unit:'комп',price:4000},
+  {id:710,cat:'filter',name:'Монтаж кухонного фильтра с обратным осмосом',unit:'комп',priceMin:6000,priceMax:7000},
+  {id:801,cat:'auto',name:'Датчик уличной температуры',note:'Монтаж, подключение',unit:'шт',price:3000},
+  {id:802,cat:'auto',name:'Датчик температуры бойлера (БКН)',unit:'шт',price:2500},
+  {id:803,cat:'auto',name:'Комнатный термостат',unit:'шт',priceMin:3000,priceMax:5000},
+  {id:804,cat:'auto',name:'Автоматика управления котлом и отоплением',note:'Сборка, монтаж, подключение, настройка',unit:'шт',price:20000},
+  {id:805,cat:'auto',name:'Установка сервоприводов коллектора',unit:'шт',price:1000},
+  {id:806,cat:'auto',name:'Зональное управление тёплыми полами / радиаторами',note:'Термостат, датчик, проводка, сервопривод',unit:'комп',price:8000},
+  {id:807,cat:'auto',name:'Система антипротечки',unit:'комп',price:7500},
+  {id:808,cat:'auto',name:'Коммутатор / контроллер (6–8 выводов)',note:'Монтаж, подключение, настройка',unit:'комп',price:7500},
+  {id:809,cat:'auto',name:'Дополнительный модуль к контроллеру',unit:'комп',price:5000},
+  {id:810,cat:'auto',name:'Монтаж автоматики насоса водоснабжения',note:'Реле давления, сухого хода',unit:'шт',priceMin:2500,priceMax:3500},
+  {id:811,cat:'auto',name:'Монтаж радиаторной термоголовки',unit:'шт',price:500},
+  {id:901,cat:'service',name:'Выезд мастера на диагностику / ремонт',unit:'выезд',price:2000},
+  {id:902,cat:'service',name:'Запуск и наладка настенного котла',unit:'шт',price:3000},
+  {id:903,cat:'service',name:'Запуск и наладка напольного котла',unit:'шт',price:3500},
+  {id:904,cat:'service',name:'Опрессовка и запуск системы отопления (до 7 рад)',note:'+300р за каждый доп. радиатор',unit:'шт',price:2500},
+  {id:905,cat:'service',name:'Заполнение системы теплоносителем',unit:'литр',price:70},
+  {id:906,cat:'service',name:'Турбина котла (замена)',unit:'шт',priceMin:2000,priceMax:3000},
+  {id:907,cat:'service',name:'Датчики котла (замена)',unit:'шт',priceMin:800,priceMax:1500},
+  {id:908,cat:'service',name:'Циркуляционный насос навесного котла',unit:'шт',priceMin:2000,priceMax:3000},
+  {id:909,cat:'service',name:'Плата котла (замена)',unit:'шт',priceMin:2000,priceMax:5000},
+  {id:910,cat:'service',name:'Трёхходовой кран котла (замена)',unit:'шт',priceMin:1500,priceMax:3000},
+  {id:911,cat:'service',name:'Теплообменник котла (замена)',unit:'шт',priceMin:2500,priceMax:3000},
+  {id:912,cat:'service',name:'Снять котёл на полную диагностику с установкой',unit:'шт',priceMin:7000,priceMax:10000},
+  {id:1001,cat:'shtro',name:'Штроба ф16-ф32 в пеноблоке',unit:'м.п',price:900},
+  {id:1002,cat:'shtro',name:'Штроба ф16-ф32 в кирпиче',unit:'м.п',price:1300},
+  {id:1003,cat:'shtro',name:'Штроба ф16-ф32 в бетоне',unit:'м.п',price:1700},
+  {id:1004,cat:'shtro',name:'Штроба ф40-ф63 в пеноблоке',unit:'м.п',price:1000},
+  {id:1005,cat:'shtro',name:'Штроба ф40-ф63 в кирпиче',unit:'м.п',price:1500},
+  {id:1006,cat:'shtro',name:'Штроба ф40-ф63 в бетоне',unit:'м.п',price:1800},
+  {id:1007,cat:'shtro',name:'Штроба ф75-ф110 в пеноблоке',unit:'м.п',price:1500},
+  {id:1008,cat:'shtro',name:'Штроба ф75-ф110 в кирпиче',unit:'м.п',price:2000},
+  {id:1009,cat:'shtro',name:'Штроба ф75-ф110 в бетоне',unit:'м.п',price:2500},
+  {id:1010,cat:'shtro',name:'Штроба 120×120–120×400 в пеноблоке',unit:'м.п',price:2000},
+  {id:1011,cat:'shtro',name:'Штроба 120×120–120×400 в кирпиче',unit:'м.п',price:2700},
+  {id:1012,cat:'shtro',name:'Штроба 120×120–120×400 в бетоне',unit:'м.п',price:4000},
+  {id:1013,cat:'shtro',name:'Сверление ф25-ф82 в пеноблоке',unit:'см.п',price:25},
+  {id:1014,cat:'shtro',name:'Сверление ф25-ф82 в кирпиче',unit:'см.п',price:40},
+  {id:1015,cat:'shtro',name:'Сверление ф25-ф82 в бетоне',unit:'см.п',price:45},
+  {id:1016,cat:'shtro',name:'Сверление ф92-ф132 в бетоне',unit:'см.п',price:50},
+  {id:1017,cat:'shtro',name:'Разбивка ниши под ШРВ №1-3 (кирпич)',unit:'шт',price:5000},
+  {id:1018,cat:'shtro',name:'Разбивка ниши под ШРВ №4-5 (кирпич)',unit:'шт',price:5500},
+  {id:1019,cat:'shtro',name:'Разбивка ниши под ШРВ №6-7 (кирпич)',unit:'шт',price:6000},
+  {id:1020,cat:'shtro',name:'Замазка штроб',unit:'м.п',price:500},
+  {id:1101,cat:'santech',name:'Инсталляция рамы',note:'Установка с подводкой',unit:'шт',price:8000},
+  {id:1102,cat:'santech',name:'Установка чаши на инсталляцию + кнопка',unit:'шт',price:5000},
+  {id:1103,cat:'santech',name:'Установка унитаза',unit:'шт',priceMin:4000,priceMax:5000},
+  {id:1104,cat:'santech',name:'Установка чаши генуа',unit:'шт',priceMin:6500,priceMax:8000},
+  {id:1105,cat:'santech',name:'Раковина с тумбой и зеркалом',unit:'шт',price:10000},
+  {id:1106,cat:'santech',name:'Установка зеркала',unit:'шт',price:2000},
+  {id:1107,cat:'santech',name:'Умывальник (тюльпан)',unit:'шт',price:5000},
+  {id:1108,cat:'santech',name:'Умывальник',unit:'шт',price:3000},
+  {id:1109,cat:'santech',name:'Биде',unit:'шт',price:5000},
+  {id:1110,cat:'santech',name:'Писсуар',unit:'шт',price:5000},
+  {id:1111,cat:'santech',name:'Смеситель (раковина / ванна / биде)',unit:'шт',price:2500},
+  {id:1112,cat:'santech',name:'Смеситель скрытый (наружная часть)',unit:'шт',priceMin:3500,priceMax:7000},
+  {id:1113,cat:'santech',name:'Душевая стойка',unit:'шт',price:4000},
+  {id:1114,cat:'santech',name:'Душевая кабина',unit:'шт',price:10000},
+  {id:1115,cat:'santech',name:'Ванна металлическая / чугунная / акриловая',unit:'шт',price:5000},
+  {id:1116,cat:'santech',name:'Ванна акриловая с джакузи',unit:'шт',price:10000},
+  {id:1117,cat:'santech',name:'Поддон',unit:'шт',price:3000},
+  {id:1118,cat:'santech',name:'Установка стиральной / посудомоечной машины',unit:'шт',price:3000},
+  {id:1119,cat:'santech',name:'Установка полотенцесушителя водяного',unit:'шт',price:4000},
+  {id:1120,cat:'santech',name:'Установка полотенцесушителя электрического',unit:'шт',price:3000},
+  {id:1121,cat:'santech',name:'Аксессуары',unit:'шт',price:1000},
+  {id:1122,cat:'santech',name:'Сверление керамогранита ф6-10мм',unit:'шт',price:250},
+  {id:1201,cat:'extra',name:'Снятие / установка радиатора (молярные работы)',note:'Опорожнить, снять, установить, заполнить',unit:'шт',price:2500},
+  {id:1202,cat:'extra',name:'Снятие / установка навесного котла',unit:'шт',price:5000},
+  {id:1203,cat:'extra',name:'Подготовительные работы для тёплого пола',note:'Отбить остатки раствора, убрать',unit:'кв.м',price:200},
+  {id:1204,cat:'extra',name:'Проектирование 3D ОВК',note:'Расчёт, смета, файл, визуал',unit:'кв.м',price:400},
+  {id:1205,cat:'extra',name:'Минимальная стоимость проекта ОВК',unit:'шт',price:35000},
+  {id:1206,cat:'extra',name:'Проектирование котельной',unit:'шт',price:30000},
+  {id:1207,cat:'extra',name:'Уборка помещения',unit:'кв.м',priceMin:200,priceMax:300},
+];
+
+let currentCat = 'heating';
+let cart = {};
+
+const fmt = n => n.toLocaleString('ru-RU') + ' ₽';
+const basePrice = i => i.priceMin || i.price;
+
+function renderCats() {
+  document.getElementById('catList').innerHTML = CATEGORIES.map(c => {
+    const count = ITEMS.filter(i => i.cat === c.id).length;
+    return `<button class="cat-btn ${c.id===currentCat?'active':''}" onclick="selectCat('${c.id}')">
+      ${c.name}<span class="cat-count">${count}</span>
+    </button>`;
+  }).join('');
+}
+
+function selectCat(id) {
+  currentCat = id;
+  document.getElementById('searchInput').value = '';
+  renderCats(); renderItems();
+}
+
+function renderItems() {
+  const s = document.getElementById('searchInput').value.toLowerCase();
+  const items = s ? ITEMS.filter(i => i.name.toLowerCase().includes(s)) : ITEMS.filter(i => i.cat === currentCat);
+  const cat = CATEGORIES.find(c => c.id === currentCat);
+  document.getElementById('catHeader').textContent = s ? `Поиск: "${document.getElementById('searchInput').value}"` : (cat?.name || '');
+
+  document.getElementById('itemsList').innerHTML = items.map(item => {
+    const inCart = !!cart[item.id];
+    const qty = inCart ? cart[item.id].qty : 1;
+    return `<div class="item-row ${inCart?'in-cart':''}" id="row-${item.id}">
+      <div>
+        ${s ? `<div class="badge-cat">${CATEGORIES.find(c=>c.id===item.cat)?.name||''}</div>` : ''}
+        <div class="item-name">${item.name}</div>
+        ${item.note ? `<div class="item-note">${item.note}</div>` : ''}
+        <div class="item-meta">
+          <span class="unit-badge">${item.unit}</span>
+          <input class="price-inp" id="cp-${item.id}" type="number" value="${basePrice(item)}"
+            onclick="this.select()" onchange="updateItemPrice(${item.id},this.value)">
+          <span class="price-hint">₽/${item.unit}</span>
+          ${item.priceMin ? `<span class="price-hint">(${item.priceMin.toLocaleString()}–${item.priceMax.toLocaleString()})</span>` : ''}
+        </div>
+      </div>
+      <div class="item-ctrl">
+        <button class="qc" onclick="changeRowQty(${item.id},-1)">−</button>
+        <input class="qf" type="number" id="qf-${item.id}" value="${qty}" min="0.1" step="1">
+        <button class="qc" onclick="changeRowQty(${item.id},1)">+</button>
+        <button class="add-btn ${inCart?'added':''}" onclick="addFromRow(${item.id})">
+          ${inCart ? '✓ В смете' : '+ В смету'}
+        </button>
+      </div>
+    </div>`;
+  }).join('') || '<div style="color:#c0c6d4;padding:20px;text-align:center">Ничего не найдено</div>';
+}
+
+function changeRowQty(id, d) {
+  const inp = document.getElementById('qf-' + id);
+  if (!inp) return;
+  const val = Math.max(0.1, (parseFloat(inp.value)||1) + d);
+  inp.value = val;
+  if (cart[id]) { cart[id].qty = val; renderCart(); }
+}
+
+function updateItemPrice(id, val) {
+  const n = parseInt(val);
+  if (!isNaN(n) && n > 0 && cart[id]) { cart[id].price = n; renderCart(); }
+}
+
+function addFromRow(id) {
+  const item = ITEMS.find(i => i.id === id);
+  if (!item) return;
+  const qty = Math.max(0.1, parseFloat(document.getElementById('qf-'+id)?.value) || 1);
+  const price = parseInt(document.getElementById('cp-'+id)?.value) || basePrice(item);
+  if (cart[id]) { cart[id].qty = qty; cart[id].price = price; }
+  else { cart[id] = {item, qty, price}; }
+  renderCart(); renderItems();
+}
+
+function updateQty(id, d) {
+  if (!cart[id]) return;
+  cart[id].qty = Math.max(0, cart[id].qty + d);
+  if (cart[id].qty === 0) delete cart[id];
+  renderCart(); renderItems();
+}
+
+function setQty(id, val) {
+  const n = parseFloat(val);
+  if (isNaN(n) || n <= 0) delete cart[id]; else cart[id].qty = n;
+  renderCart(); renderItems();
+}
+
+function setPrice(id, val) {
+  const n = parseInt(val);
+  if (!isNaN(n) && n > 0 && cart[id]) cart[id].price = n;
+  renderCart();
+}
+
+function removeFromCart(id) { delete cart[id]; renderCart(); renderItems(); }
+function clearCart() { cart = {}; renderCart(); renderItems(); }
+function getTotal() { return Object.values(cart).reduce((s,c) => s + c.price*c.qty, 0); }
+
+function renderCart() {
+  const keys = Object.keys(cart);
+  const el = document.getElementById('cartItems');
+  const footer = document.getElementById('cartFooter');
+  const total = getTotal();
+  document.getElementById('headerTotal').textContent = `Смета: ${fmt(total)}`;
+
+  if (keys.length === 0) {
+    el.innerHTML = '<div class="cart-empty">Добавьте работы<br>из списка слева</div>';
+    footer.style.display = 'none'; return;
+  }
+  footer.style.display = 'block';
+  document.getElementById('totalDisplay').textContent = fmt(total);
+
+  el.innerHTML = keys.map(id => {
+    const c = cart[id];
+    const custom = c.item.custom;
+    const eid = encodeURIComponent(id);
+    return `<div class="cart-item ${custom?'custom':''}" data-id="${eid}">
+      <div class="ci-name">${c.item.name}${custom?'<span class="cbadge">своя</span>':''}</div>
+      <div class="ci-ctrl">
+        <button class="qb cart-minus">−</button>
+        <input class="qi cart-qty" type="number" value="${c.qty}" min="0.1" step="0.1" style="width:38px">
+        <span class="ci-dim">${c.item.unit}</span>
+        <button class="qb cart-plus">+</button>
+        <span class="ci-dim">×</span>
+        <input class="qi cart-price" type="number" value="${c.price}" min="1" step="100" style="width:58px">
+        <span class="ci-dim">₽</span>
+        <div class="ci-price">${fmt(c.price*c.qty)}</div>
+        <button class="del cart-del">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Навешиваем обработчики через делегирование
+  el.querySelectorAll('.cart-item').forEach(row => {
+    const id = decodeURIComponent(row.dataset.id);
+    const qtyInp = row.querySelector('.cart-qty');
+    const priceInp = row.querySelector('.cart-price');
+
+    row.querySelector('.cart-minus').addEventListener('click', () => {
+      if (!cart[id]) return;
+      const newQty = Math.max(0, cart[id].qty - 1);
+      if (newQty === 0) { delete cart[id]; }
+      else { cart[id].qty = newQty; }
+      renderCart(); renderItems();
+    });
+
+    row.querySelector('.cart-plus').addEventListener('click', () => {
+      if (!cart[id]) return;
+      cart[id].qty = cart[id].qty + 1;
+      renderCart(); renderItems();
+    });
+
+    qtyInp.addEventListener('change', () => {
+      const n = parseFloat(qtyInp.value);
+      if (isNaN(n) || n <= 0) delete cart[id]; else cart[id].qty = n;
+      renderCart(); renderItems();
+    });
+
+    priceInp.addEventListener('change', () => {
+      const n = parseInt(priceInp.value);
+      if (!isNaN(n) && n > 0 && cart[id]) cart[id].price = n;
+      renderCart();
+    });
+
+    row.querySelector('.cart-del').addEventListener('click', () => {
+      delete cart[id];
+      renderCart(); renderItems();
+    });
+  });
+}
+
+function addCustom() {
+  const name = document.getElementById('customName').value.trim();
+  const qty = parseFloat(document.getElementById('customQty').value) || 1;
+  const unit = document.getElementById('customUnit').value.trim() || 'шт';
+  const price = parseInt(document.getElementById('customPrice').value);
+  if (!name) { document.getElementById('customName').focus(); return; }
+  if (!price || price <= 0) { document.getElementById('customPrice').focus(); return; }
+  const id = 'c_' + Date.now();
+  cart[id] = {item:{id,name,unit,price,custom:true}, qty, price};
+  document.getElementById('customName').value = '';
+  document.getElementById('customQty').value = '1';
+  document.getElementById('customUnit').value = 'шт';
+  document.getElementById('customPrice').value = '';
+  renderCart();
+}
+
+function openModal() {
+  const keys = Object.keys(cart);
+  if (!keys.length) { alert('Добавьте хотя бы одну позицию'); return; }
+  document.getElementById('modalTotal').textContent = fmt(getTotal());
+  document.getElementById('modalItems').innerHTML = keys.map(id => {
+    const c = cart[id];
+    return `<div class="mrow"><span>${c.item.name} (${c.qty} ${c.item.unit})</span><span style="font-weight:600">${fmt(c.price*c.qty)}</span></div>`;
+  }).join('');
+  document.getElementById('modalBg').classList.add('open');
+}
+
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('modalBg'))
+    document.getElementById('modalBg').classList.remove('open');
+}
+
+function sendToClient() {
+  const obj = document.getElementById('objName').value || 'Объект не указан';
+  const client = document.getElementById('clientName').value || '';
+  const total = getTotal();
+  const date = new Date().toLocaleDateString('ru-RU');
+  let t = `📋 *СМЕТА НА МОНТАЖНЫЕ РАБОТЫ ОВК*\n📅 ${date}\n🏠 ${obj}\n`;
+  if (client) t += `👤 ${client}\n`;
+  t += '\n';
+  Object.values(cart).forEach((c,i) => {
+    t += `${i+1}. ${c.item.name}\n   ${c.qty} ${c.item.unit} × ${c.price.toLocaleString()} ₽ = *${(c.price*c.qty).toLocaleString()} ₽*\n`;
+  });
+  t += `\n━━━━━━━━━━━━━━\n💰 *ИТОГО: ${fmt(total)}*`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(t)}`, '_blank');
+}
+
+function printEstimate() {
+  const obj = document.getElementById('objName').value || 'Не указан';
+  const client = document.getElementById('clientName').value || 'Не указан';
+  const total = getTotal();
+  const date = new Date().toLocaleDateString('ru-RU');
+  const rows = Object.values(cart).map((c,i) =>
+    `<tr><td>${i+1}</td><td>${c.item.name}</td><td>${c.item.unit}</td><td>${c.qty}</td><td>${c.price.toLocaleString()} ₽</td><td><b>${(c.price*c.qty).toLocaleString()} ₽</b></td></tr>`
+  ).join('');
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Смета — ${obj}</title>
+  <style>body{font-family:Arial,sans-serif;font-size:13px;padding:24px;color:#222}h1{font-size:17px;margin-bottom:4px}.meta{color:#777;margin-bottom:20px;font-size:12px}table{width:100%;border-collapse:collapse;margin-bottom:20px}th{background:#f2f4f7;color:#555;padding:8px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:1px;border-bottom:2px solid #e3e6ec}td{padding:7px 8px;border-bottom:1px solid #eee;vertical-align:top}.total-row td{border-top:2px solid #ddd;font-size:15px;font-weight:700;padding-top:12px}.footer{font-size:11px;color:#aaa;margin-top:20px}@media print{body{padding:0}}</style>
+  </head><body>
+  <h1>Смета на монтажные работы ОВК</h1>
+  <div class="meta">Объект: <b>${obj}</b> &nbsp;|&nbsp; Клиент: <b>${client}</b> &nbsp;|&nbsp; Дата: <b>${date}</b></div>
+  <table><thead><tr><th>№</th><th>Наименование работы</th><th>Ед.</th><th>Кол-во</th><th>Цена</th><th>Сумма</th></tr></thead>
+  <tbody>${rows}<tr class="total-row"><td colspan="5">ИТОГО</td><td>${total.toLocaleString()} ₽</td></tr></tbody></table>
+  <div class="footer">Цены действительны на 2025 год. Стоимость может изменяться в зависимости от сложности работ.</div>
+  <script>window.onload=()=>window.print()<\/script></body></html>`;
+  const w = window.open('','_blank'); w.document.write(html); w.document.close();
+}
+
+renderCats(); renderItems(); renderCart();
+
+// ── MOBILE CART DRAWER ──
+function openCartDrawer() {
+  document.getElementById('cartOverlay').classList.add('open');
+  document.querySelector('.cart').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeCartDrawer() {
+  document.getElementById('cartOverlay').classList.remove('open');
+  document.querySelector('.cart').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// Обновляем FAB при изменении корзины
+const _origRenderCart = renderCart;
+renderCart = function() {
+  _origRenderCart();
+  const total = getTotal();
+  const fab = document.getElementById('fabTotal');
+  if (fab) fab.textContent = total > 0 ? fmt(total) : '0 ₽';
+};
+
+// ── СКАЧАТЬ PDF ──
+function downloadPDF() {
+  const obj = document.getElementById('objName').value || 'Не указан';
+  const client = document.getElementById('clientName').value || 'Не указан';
+  const total = getTotal();
+  const date = new Date().toLocaleDateString('ru-RU');
+
+  const rows = Object.values(cart).map((c, i) =>
+    `<tr>
+      <td>${i+1}</td>
+      <td>${c.item.name}</td>
+      <td>${c.item.unit}</td>
+      <td>${c.qty}</td>
+      <td>${c.price.toLocaleString('ru-RU')} ₽</td>
+      <td><b>${(c.price*c.qty).toLocaleString('ru-RU')} ₽</b></td>
+    </tr>`
+  ).join('');
+
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8">
+  <title>Смета — ${obj}</title>
+  <style>
+    body{font-family:Arial,sans-serif;font-size:12px;padding:20px;color:#222;margin:0}
+    h1{font-size:15px;margin:0 0 3px;color:#d42b2b}
+    .meta{color:#777;font-size:10px;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid #e3e6ec}
+    table{width:100%;border-collapse:collapse;margin-bottom:14px}
+    th{background:#d42b2b;color:#fff;padding:6px 8px;text-align:left;font-size:10px}
+    td{padding:5px 8px;border-bottom:1px solid #eee;vertical-align:top;font-size:10px}
+    tr:nth-child(even) td{background:#f8f9fb}
+    .total-row td{border-top:2px solid #d42b2b;font-size:12px;font-weight:700;background:#fff5f5!important}
+    .footer{font-size:9px;color:#aaa;margin-top:10px}
+    @media print{body{padding:0}@page{margin:10mm}}
+  </style></head><body>
+  <h1>Смета на монтажные работы ОВК</h1>
+  <div class="meta">Объект: <b>${obj}</b> | Клиент: <b>${client}</b> | Дата: <b>${date}</b></div>
+  <table>
+    <thead><tr><th>#</th><th>Наименование работы</th><th>Ед.</th><th>Кол-во</th><th>Цена</th><th>Сумма</th></tr></thead>
+    <tbody>${rows}
+      <tr class="total-row"><td colspan="5">ИТОГО К ОПЛАТЕ</td><td>${total.toLocaleString('ru-RU')} ₽</td></tr>
+    </tbody>
+  </table>
+  <div class="footer">Цены действительны на 2025 год. Стоимость может изменяться в зависимости от сложности работ.</div>
+  <script>window.onload=function(){window.print();}<\/script>
+  </body></html>`;
+
+  const blob = new Blob([html], {type: 'text/html;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const w = window.open(url, '_blank');
+  if (!w) {
+    alert('Разрешите всплывающие окна в браузере, затем нажмите снова');
+  }
+}
+
+</script>
+</body>
+</html>
